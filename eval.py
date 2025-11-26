@@ -1,4 +1,7 @@
 # eval.py
+# Base evaluation
+# Loads from checkpoint and evals on test set
+# Computes test acc, confusion matrix, classification report
 from torchvision.datasets import ImageFolder
 from torchvision import transforms
 from torch.utils.data import DataLoader
@@ -30,6 +33,7 @@ def make_test_loader(cfg):
 
     return test_loader, test_ds.classes
 
+# evaluation loop
 @torch.no_grad()
 def evaluate_on_test(model, test_loader, num_classes):
     model.eval()
@@ -47,15 +51,19 @@ def evaluate_on_test(model, test_loader, num_classes):
     all_preds = np.concatenate(all_preds)
     all_targets = np.concatenate(all_targets)
 
+    # Accuracy
     accuracy = (all_preds == all_targets).mean()
     print(f"Test Accuracy: {accuracy:.3f}")
 
+    # Confusion Matrix
     print("\nConfusion Matrix:")
     print(confusion_matrix(all_targets, all_preds))
 
+    # Classification Report
     print("\nClassification Report:")
     print(classification_report(all_targets, all_preds, zero_division=0))
 
+    # Random Trivial Baseline
     random_acc = 1.0 / num_classes
     print(f"Random baseline accuracy: {random_acc:.3f}")
 

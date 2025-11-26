@@ -1,5 +1,6 @@
 # train.py
-# dataloading & preprocessing
+# Baseline training script for Pokémon image classification.
+# data loading, training, validation, checkpoint saving, and training
 
 from torchvision.datasets import ImageFolder
 from torchvision import transforms
@@ -37,6 +38,7 @@ def set_seed(seed):
         torch.cuda.manual_seed_all(seed)
 
 # Dataloaders
+# Create training and validating data sets
 def make_loaders():
     # Note: Look into augmentations?
     transf = transforms.Compose([
@@ -52,9 +54,8 @@ def make_loaders():
 
     return train_loader, val_loader, train_ds.classes
 
-# Train
+# Training Utilities
 from dataclasses import dataclass
-
 @dataclass
 class TrainConfig:
     epochs: int = 6
@@ -64,12 +65,13 @@ def accuracy_from_logits(logits, targets):
     preds = logits.argmax(dim=1)
     return (preds == targets).float().mean().item()
 
+# Training Loop
 def fit(model, train_loader, val_loader, cfg: TrainConfig):
     criterion = nn.CrossEntropyLoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=cfg.lr)
     train_losses, val_losses, val_accs = [], [], []
 
-    # Training Loops
+    # Main loop
     for ep in range(1, cfg.epochs+1):
         model.train()
         running_loss = 0.0
@@ -86,6 +88,7 @@ def fit(model, train_loader, val_loader, cfg: TrainConfig):
             loss.backward()
             optimizer.step()
 
+            # Track training performance
             running_loss += loss.item() * xb.size(0)
             preds = logits.argmax(dim=1)
             correct += (preds == yb).sum().item()
@@ -113,9 +116,9 @@ def fit(model, train_loader, val_loader, cfg: TrainConfig):
                 val_correct += (preds == yb).sum().item()
                 val_total += xb.size(0)
         
+        # Validation metrics
         val_loss /= val_total
         val_acc = val_correct / val_total
-
         val_losses.append(val_loss)
         val_accs.append(val_acc)
 
@@ -131,6 +134,7 @@ def fit(model, train_loader, val_loader, cfg: TrainConfig):
         'final_val_acc': val_accs[-1]
     }
 
+# Plots
 def plot_training_curves(result, out_dir: str = "plots"):
     os.makedirs(out_dir, exist_ok=True)
 
@@ -164,9 +168,11 @@ def plot_training_curves(result, out_dir: str = "plots"):
 
 # main
 def main():
+    # Parse config
     args = parse_args()
     cfg = load_config(args.config)
 
+    # Load config
     global batch_size, img_size
     batch_size = cfg["data"]["batch_size"]
     img_size = cfg["data"]["img_size"]
@@ -174,12 +180,15 @@ def main():
     epochs = cfg["training"]["epochs"]
     lr = cfg["training"]["lr"]
 
+    # create data loader
     train_loader, val_loader, classes = make_loaders()
     num_classes = len(classes)
     print("Number of classes:", num_classes)
 
+    # model
     model = CNN(num_classes).to(device)
 
+    # Train
     cfg = TrainConfig(epochs, lr)
     result = fit(model, train_loader, val_loader, cfg)
     print("Final val loss:", result['final_val_loss'])
@@ -187,6 +196,7 @@ def main():
 
     plot_training_curves(result)
 
+    # Checkpointing
     os.makedirs("checkpoints", exist_ok=True)
     torch.save(model.state_dict(), "checkpoints/baseline.pt")
 
