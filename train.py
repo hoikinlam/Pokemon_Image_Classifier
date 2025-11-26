@@ -7,13 +7,34 @@ from torch.utils.data import DataLoader
 from models.cnn import CNN
 import torch
 import torch.nn as nn
+import os
+import argparse
+import yaml
+import random
+import numpy as np
+import matplotlib.pyplot as plt
 
+''' in colab
 assert torch.cuda.is_available(), "GPU not available. Enable a GPU runtime (cuda) and rerun."
 device = torch.device("cuda")
+'''
+device = torch.device("cpu")
 
-# global variables - for hypertuning
-batch_size = 64
-img_size = 32
+def parse_args():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--config", type=str, required=True)
+    return parser.parse_args()
+
+def load_config(path):
+    with open(path, "r") as f:
+        return yaml.safe_load(f)
+
+def set_seed(seed):
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
 
 # Dataloaders
 def make_loaders():
@@ -23,19 +44,17 @@ def make_loaders():
         transforms.ToTensor()
     ])
 
-    train_ds = ImageFolder("data_split/train", transform = transf)
-    val_ds = ImageFolder("data_split/val", transform = transf)
-    test_ds = ImageFolder("data_split/test", transform = transf)
+    train_ds = ImageFolder("small_data/small_train", transform = transf)
+    val_ds = ImageFolder("small_data/small_val", transform = transf)
     # Note: try inc num_workers for more cpu
-    train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True, num_workers=2, pin_memory=True)
-    val_loader   = DataLoader(val_ds,   batch_size=batch_size, shuffle=False, num_workers=2, pin_memory=True)
-    test_loader  = DataLoader(test_ds,  batch_size=batch_size, shuffle=False, num_workers=2, pin_memory=True)
+    train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True, num_workers=2)
+    val_loader   = DataLoader(val_ds,   batch_size=batch_size, shuffle=False, num_workers=2)
 
-    return train_loader, val_loader, test_loader, train_ds.classes
+    return train_loader, val_loader, train_ds.classes
 
 # Train
 from dataclasses import dataclass
-# Note: separate config file?
+
 @dataclass
 class TrainConfig:
     epochs: int = 6
@@ -106,28 +125,70 @@ def fit(model, train_loader, val_loader, cfg: TrainConfig):
         
     return {
         'train_losses': train_losses,
-        'val_loss': val_losses[-1],
-        'val_acc': val_accs[-1]
+        'val_loss': val_losses,
+        'val_acc': val_accs,
+        'final_val_loss': val_losses[-1],
+        'final_val_acc': val_accs[-1]
     }
 
-@torch.no_grad()
-def evaluate_on_test(model, test_loader):
-    model.eval()
-    correct = 0
-    total = 0
+def plot_training_curves(result, out_dir: str = "plots"):
+    os.makedirs(out_dir, exist_ok=True)
 
-    for xb, yb in test_loader:
-        xb = xb.to(device)
-        yb = yb.to(device)
-        logits = model(xb)
-        preds = logits.argmax(dim=1)
-        correct += (preds == yb).sum().item()
-        total += xb.size(0)
+    train_losses = result['train_losses']
+    val_losses = result['val_loss']
+    val_accs = result['val_acc']
+    epochs = range(1, len(train_losses) + 1)
 
-    test_acc = correct / total
-    print(f"Test Accuracy: {test_acc:.3f}")
-    return test_acc
+    # Loss curves
+    plt.figure()
+    plt.plot(epochs, train_losses, label="Train Loss")
+    plt.plot(epochs, val_losses, label="Val Loss")
+    plt.xlabel("Epoch")
+    plt.ylabel("Loss")
+    plt.title("Training and Validation Loss")
+    plt.legend()
+    plt.tight_layout()
+    plt.savefig(os.path.join(out_dir, "baseline_loss.png"))
+    plt.close()
 
+    # Validation accuracy curve
+    plt.figure()
+    plt.plot(epochs, val_accs, label="Val Accuracy")
+    plt.xlabel("Epoch")
+    plt.ylabel("Accuracy")
+    plt.title("Validation Accuracy")
+    plt.legend()
+    plt.tight_layout()
+    plt.savefig(os.path.join(out_dir, "baseline_val_acc.png"))
+    plt.close()
 
 # main
-train_loader, val_loader, test_loader, classes = make_loaders()
+def main():
+    args = parse_args()
+    cfg = load_config(args.config)
+
+    global batch_size, img_size
+    batch_size = cfg["data"]["batch_size"]
+    img_size = cfg["data"]["img_size"]
+    set_seed(cfg["training"]["seed"])
+    epochs = cfg["training"]["epochs"]
+    lr = cfg["training"]["lr"]
+
+    train_loader, val_loader, classes = make_loaders()
+    num_classes = len(classes)
+    print("Number of classes:", num_classes)
+
+    model = CNN(num_classes).to(device)
+
+    cfg = TrainConfig(epochs, lr)
+    result = fit(model, train_loader, val_loader, cfg)
+    print("Final val loss:", result['final_val_loss'])
+    print("Final val acc:", result['final_val_acc'])
+
+    plot_training_curves(result)
+
+    os.makedirs("checkpoints", exist_ok=True)
+    torch.save(model.state_dict(), "checkpoints/baseline.pt")
+
+if __name__ == "__main__":
+    main()
