@@ -16,7 +16,7 @@ Run "python3 dataset_split.py" to split dataset into train/val/test sets.
 Run "python3 dataset_clean.py" to remove corrupted images and ensure consistent image formats.
 
 ## Configurations
-All experiments are controlled via YAML config files in configs/ directory.
+All experiments are controlled via YAML config files in configs directory.
 YAML files include:
 * baseline
 * aug - Data Augmentation (On/Off)
@@ -27,16 +27,15 @@ YAML files include:
 * best - High Capacity
 
 ## Training and Evaluation
-To train the model: "python3 train.py --config configs/{choose_config}.yaml"
+To train the model: "python3 train.py --config configs/{choose_config}.yaml"      
 To evaluate the model: "python3 eval.py --config configs/{choose_config}.yaml --checkpoint runs/{choose_config}/checkpoints/best.pt"
 
 ## Evaluation Outputs
-For each experiment, eval.py produces
+For each experiment, eval.py produces corresponding config yaml in runs directory with:
 * Test Accuracy
 * Per-class Precision/Recall/F1
 * Sample Batch of Incorrectly Classified Pokemons
 * Sample Batch of Correctly Classified Pokemons
-
 
 ## Project Workflow Summary
 1. Download Dataset
