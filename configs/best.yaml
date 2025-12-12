@@ -1,0 +1,16 @@
+experiment_name: best
+
+data:
+  img_size: 128
+  batch_size: 32
+  num_workers: 2
+
+training:
+  epochs: 50
+  lr: 0.001
+  seed: 67
+  use_augment: true
+  use_batchnorm: true
+  dropout: 0.3
+  weight_decay: 0.0005
+  scheduler: cosine

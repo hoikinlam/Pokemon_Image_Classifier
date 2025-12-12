@@ -1,5 +1,5 @@
 # dataset_split.py
-# split pokemon data into train/validation/test sets
+# split pokemon data into train/val/test sets
 import os, random, shutil
 from pathlib import Path
 
