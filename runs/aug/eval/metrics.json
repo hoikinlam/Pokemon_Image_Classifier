@@ -1,0 +1,8 @@
+{
+  "experiment_name": "aug",
+  "config": "configs/aug.yaml",
+  "checkpoint": "runs/aug/checkpoints/best.pt",
+  "test_accuracy": 0.6275082086829624,
+  "num_classes": 149,
+  "random_baseline_accuracy": 0.006711409395973154
+}

@@ -1,0 +1,8 @@
+{
+  "experiment_name": "full_no_dropout",
+  "config": "configs/full_no_dropout.yaml",
+  "checkpoint": "runs/full_no_dropout/checkpoints/best.pt",
+  "test_accuracy": 0.7648668369208318,
+  "num_classes": 149,
+  "random_baseline_accuracy": 0.006711409395973154
+}

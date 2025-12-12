@@ -1,0 +1,10 @@
+{
+  "experiment_name": "full_no_dropout",
+  "config": "configs/full_no_dropout.yaml",
+  "best_checkpoint": "runs/full_no_dropout/checkpoints/best.pt",
+  "best_epoch": 27,
+  "best_val_acc": 0.7700037921880926,
+  "epochs": 30,
+  "img_size": 64,
+  "batch_size": 64
+}

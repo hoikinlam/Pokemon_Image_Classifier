@@ -1,0 +1,8 @@
+{
+  "experiment_name": "bn_dropout",
+  "config": "configs/bn_dropout.yaml",
+  "checkpoint": "runs/bn_dropout/checkpoints/best.pt",
+  "test_accuracy": 0.7112367748996716,
+  "num_classes": 149,
+  "random_baseline_accuracy": 0.006711409395973154
+}

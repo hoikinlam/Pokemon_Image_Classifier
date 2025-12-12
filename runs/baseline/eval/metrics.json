@@ -1,0 +1,8 @@
+{
+  "experiment_name": "baseline",
+  "config": "configs/baseline.yaml",
+  "checkpoint": "runs/baseline/checkpoints/best.pt",
+  "test_accuracy": 0.5375775264502006,
+  "num_classes": 149,
+  "random_baseline_accuracy": 0.006711409395973154
+}

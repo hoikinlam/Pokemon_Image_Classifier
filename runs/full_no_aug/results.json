@@ -1,0 +1,10 @@
+{
+  "experiment_name": "full_no_aug",
+  "config": "configs/full_no_aug.yaml",
+  "best_checkpoint": "runs/full_no_aug/checkpoints/best.pt",
+  "best_epoch": 28,
+  "best_val_acc": 0.7478194918467956,
+  "epochs": 30,
+  "img_size": 64,
+  "batch_size": 64
+}

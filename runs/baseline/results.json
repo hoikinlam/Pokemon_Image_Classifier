@@ -1,0 +1,10 @@
+{
+  "experiment_name": "baseline",
+  "config": "configs/baseline.yaml",
+  "best_checkpoint": "runs/baseline/checkpoints/best.pt",
+  "best_epoch": 10,
+  "best_val_acc": 0.534319302237391,
+  "epochs": 10,
+  "img_size": 32,
+  "batch_size": 64
+}

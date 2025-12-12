@@ -1,0 +1,10 @@
+{
+  "experiment_name": "bn_dropout",
+  "config": "configs/bn_dropout.yaml",
+  "best_checkpoint": "runs/bn_dropout/checkpoints/best.pt",
+  "best_epoch": 18,
+  "best_val_acc": 0.7087599544937428,
+  "epochs": 20,
+  "img_size": 64,
+  "batch_size": 64
+}
