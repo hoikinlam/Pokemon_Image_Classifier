@@ -1,0 +1,10 @@
+{
+  "experiment_name": "best",
+  "config": "configs/best.yaml",
+  "best_checkpoint": "runs/best/checkpoints/best.pt",
+  "best_epoch": 48,
+  "best_val_acc": 0.7590064467197573,
+  "epochs": 50,
+  "img_size": 128,
+  "batch_size": 32
+}

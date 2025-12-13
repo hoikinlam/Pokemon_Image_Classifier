@@ -1,0 +1,8 @@
+{
+  "experiment_name": "best",
+  "config": "configs/best.yaml",
+  "checkpoint": "runs/best/checkpoints/best.pt",
+  "test_accuracy": 0.7614009485589202,
+  "num_classes": 149,
+  "random_baseline_accuracy": 0.006711409395973154
+}
