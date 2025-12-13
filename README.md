@@ -5,6 +5,10 @@ This project aims to classify Gen 1 Pokémon images into their corresponding Pok
 
 The full dataset is too large, so a smaller subset of 2 differenet Pokemon classes (small_data) is provided. All experiments use a consistent train/validation/test split and configurable hyperparameters via YAML files.   
 
+## Links to Submission Materials
+[Final Report](https://docs.google.com/document/d/1OuxXOm4KFVf1pArTaJ-qPEbM7_GxqXVFUZhdTI7n-LI/edit?usp=sharing)    
+[Presentation Slides](https://docs.google.com/presentation/d/1BnkfW83QaRM8dWSSNar_HB-6qBV6idN8b6dcp6y72O0/edit?usp=sharing)
+
 ## Dataset Preparation
 **1. Download Dataset**
 [Pokemon Image Dataset](https://www.kaggle.com/datasets/echometerhhwl/pokemon-gen-1-38914)
